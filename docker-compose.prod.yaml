@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+      POSTGRES_DB: ${DB_NAME:-secretsanta}
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    networks:
+      - secret-santa-net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ghcr.io/acalvare/secretsanta-backend:latest
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      DB_HOST: "db"
+      DB_PORT: "5432"
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      DB_NAME: ${DB_NAME:-secretsanta}
+      APP_ENV: "production"
+      SESSION_SECRET: ${SESSION_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_REDIRECT_URL: ${GOOGLE_REDIRECT_URL}
+      # IMPORTANT: Set this to your actual domain
+      FRONTEND_URL: ${FRONTEND_URL:-https://secretsanta.yourdomain.com}
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - secret-santa-net
+
+  frontend:
+    image: ghcr.io/acalvare/secretsanta-frontend:latest
+    restart: always
+    ports:
+      - "8080:80" # Maps container 80 to Host 8080. Point Cloudflare Tunnel here.
+    depends_on:
+      - backend
+    networks:
+      - secret-santa-net
+
+networks:
+  secret-santa-net:
+    driver: bridge
