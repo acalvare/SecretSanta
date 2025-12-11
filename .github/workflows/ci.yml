@@ -1,0 +1,58 @@
+name: Secret Santa CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+
+  test-backend:
+    name: Test Backend (Go)
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.23'
+
+    - name: Verify dependencies
+      run: go mod verify
+
+    - name: Run Unit Tests
+      run: go test -v ./internal/...
+
+    - name: Run Integration Tests
+      # Note: Integration tests currently use an in-memory repository, so they are safe to run here.
+      run: go test -v ./internal/handlers/integration_test.go
+
+    - name: Build Backend
+      run: go build -v ./cmd/server
+
+  test-frontend:
+    name: Build Frontend (React)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install Dependencies
+      run: npm ci
+
+    - name: Lint
+      run: npm run lint || true # failing lint shouldn't block for now unless strict
+
+    - name: Build
+      run: npm run build

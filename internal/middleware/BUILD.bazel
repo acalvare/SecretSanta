@@ -1,0 +1,9 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "middleware",
+    srcs = ["auth.go"],
+    importpath = "secret-santa/internal/middleware",
+    visibility = ["//:__subpackages__"],
+    deps = ["//internal/common"],
+)

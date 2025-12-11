@@ -1,0 +1,32 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "db",
+    srcs = [
+        "db.go",
+        "event.go",
+        "matching.go",
+        "memory_repo.go",
+        "repository.go",
+        "user.go",
+        "utils.go",
+        "vote.go",
+    ],
+    importpath = "secret-santa/internal/db",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/models",
+        "@com_github_google_uuid//:uuid",
+        "@com_github_jackc_pgx_v5//pgxpool",
+    ],
+)
+
+go_test(
+    name = "db_test",
+    srcs = ["matching_test.go"],
+    deps = [
+        ":db",
+        "//internal/models",
+        "@com_github_stretchr_testify//assert",
+    ],
+)

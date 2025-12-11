@@ -1,0 +1,9 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "common",
+    srcs = ["session.go"],
+    importpath = "secret-santa/internal/common",
+    visibility = ["//:__subpackages__"],
+    deps = ["@com_github_gorilla_sessions//:sessions"],
+)

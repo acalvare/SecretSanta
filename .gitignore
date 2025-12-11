@@ -1,0 +1,35 @@
+# Binaries
+/main
+/bin/
+
+# Modules
+node_modules/
+vendor/
+
+# Go
+go.work
+go.work.sum
+
+# Bazel
+/bazel-*
+
+# OS-Specific
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Secrets & Local Config
+.env
+*.local
+secrets/
+
+# Uploads
+uploads/
+!uploads/.keep
+
+# Build Artifacts
+dist/
+coverage/
+test-results/

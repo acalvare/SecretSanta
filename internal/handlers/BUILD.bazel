@@ -1,0 +1,33 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "handlers",
+    srcs = [
+        "auth.go",
+        "event.go",
+        "vote.go",
+    ],
+    importpath = "secret-santa/internal/handlers",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/auth",
+        "//internal/common",
+        "//internal/db",
+        "//internal/models",
+        "@com_github_go_chi_chi_v5//:chi",
+        "@org_golang_x_oauth2//:oauth2",
+    ],
+)
+
+go_test(
+    name = "handlers_test",
+    srcs = ["integration_test.go"],
+    deps = [
+        ":handlers",
+        "//internal/common",
+        "//internal/db",
+        "//internal/models",
+        "@com_github_go_chi_chi_v5//:chi",
+        "@com_github_stretchr_testify//assert",
+    ],
+)

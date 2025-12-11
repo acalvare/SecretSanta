@@ -1,0 +1,39 @@
+import { createContext, useContext, useState, useEffect } from 'react';
+import axios from 'axios';
+
+const AuthContext = createContext(null);
+
+export const AuthProvider = ({ children }) => {
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        // Check if user is logged in
+        axios.get('/api/user/me')
+            .then(res => {
+                setUser(res.data);
+            })
+            .catch(() => {
+                setUser(null);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
+    }, []);
+
+    const login = () => {
+        window.location.href = '/auth/google/login'; // Redirect to backend
+    };
+
+    const logout = () => {
+        window.location.href = '/auth/logout';
+    };
+
+    return (
+        <AuthContext.Provider value={{ user, setUser, loading, login, logout }}>
+            {children}
+        </AuthContext.Provider>
+    );
+};
+
+export const useAuth = () => useContext(AuthContext);
