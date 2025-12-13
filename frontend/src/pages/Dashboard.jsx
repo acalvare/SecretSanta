@@ -31,16 +31,24 @@ function Dashboard() {
             ) : (
                 <div className="grid">
                     {events.map(event => (
-                        <Link key={event.id} to={`/events/${event.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                            <div className="card" style={{ cursor: 'pointer', height: '100%' }}>
-                                <h3>{event.name}</h3>
-                                <span className={`status-badge ${event.status.toLowerCase()}`}>
-                                    {event.status}
-                                </span>
-                                <p style={{ fontSize: '0.8rem', opacity: 0.7 }}>
-                                    Created on {new Date(event.created_at).toLocaleDateString()}
-                                </p>
-                            </div>
+                        <Link
+                            key={event.id}
+                            to={`/events/${event.id}`}
+                            className="card"
+                            style={{
+                                textDecoration: 'none',
+                                color: 'inherit',
+                                display: 'block', // Ensure it behaves like a block card
+                                height: '100%'
+                            }}
+                        >
+                            <h3>{event.name}</h3>
+                            <span className={`status-badge ${event.status.toLowerCase()}`}>
+                                {event.status}
+                            </span>
+                            <p style={{ fontSize: '0.8rem', opacity: 0.7 }}>
+                                Created on {new Date(event.created_at).toLocaleDateString()}
+                            </p>
                         </Link>
                     ))}
                 </div>
