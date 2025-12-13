@@ -12,9 +12,7 @@ const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <div>Loading...</div>;
   if (!user) return <Navigate to="/" />;
-  // If user has no address, force register (except if already there)
-  // Logic: if user.address is empty, redirect to /register
-  // But strictly, we can handle it inside pages or here.
+  if (!user.address) return <Navigate to="/register" />;
   return children;
 };
 

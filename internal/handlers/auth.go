@@ -79,7 +79,11 @@ func (h *AuthHandler) HandleCallback(w http.ResponseWriter, r *http.Request) {
 	// If it's a new user (empty address), maybe redirect to profile setup?
 	// But requirements say "Upon first time registration I will enter in my address as well"
 	// We can detect this on the frontend: if address is empty, show form.
-	http.Redirect(w, r, "http://localhost:5173/dashboard", http.StatusFound) // Dev frontend URL
+	frontendURL := os.Getenv("FRONTEND_URL")
+	if frontendURL == "" {
+		frontendURL = "http://localhost:5173" // Default for local dev
+	}
+	http.Redirect(w, r, frontendURL+"/dashboard", http.StatusFound)
 }
 
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
