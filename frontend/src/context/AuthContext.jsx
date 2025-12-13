@@ -21,8 +21,12 @@ export const AuthProvider = ({ children }) => {
             });
     }, []);
 
-    const login = () => {
-        window.location.href = '/auth/google/login'; // Redirect to backend
+    const login = (redirectTo = '') => {
+        let url = '/auth/google/login';
+        if (redirectTo) {
+            url += `?redirect_to=${encodeURIComponent(redirectTo)}`;
+        }
+        window.location.href = url;
     };
 
     const logout = () => {

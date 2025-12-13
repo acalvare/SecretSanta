@@ -23,7 +23,14 @@ func NewAuthHandler(database db.Repository) *AuthHandler {
 }
 
 func (h *AuthHandler) HandleLogin(w http.ResponseWriter, r *http.Request) {
-	url := auth.GoogleOAuthConfig.AuthCodeURL("state-token", oauth2.AccessTypeOffline)
+	redirectTo := r.URL.Query().Get("redirect_to")
+	state := "state-token"
+	if redirectTo != "" {
+		// Simple encoding: "state-token|/events/123"
+		// In production, use JSON + signing to prevent tampering
+		state = "state-token|" + redirectTo
+	}
+	url := auth.GoogleOAuthConfig.AuthCodeURL(state, oauth2.AccessTypeOffline)
 	http.Redirect(w, r, url, http.StatusTemporaryRedirect)
 }
 
@@ -84,7 +91,25 @@ func (h *AuthHandler) HandleCallback(w http.ResponseWriter, r *http.Request) {
 	if frontendURL == "" {
 		frontendURL = "http://localhost:5173" // Default for local dev
 	}
-	http.Redirect(w, r, frontendURL+"/dashboard", http.StatusFound)
+	// Parse state to check for redirect
+	// Format: "state-token" or "state-token|/target/path"
+	receivedState := r.URL.Query().Get("state")
+	var targetPath string
+	
+	// A robust implementation would split by "|"
+	// Note: Strings lib needed or simple manual check
+	// For MVP: manual slice check
+	statePrefix := "state-token|"
+	if len(receivedState) > len(statePrefix) && receivedState[:len(statePrefix)] == statePrefix {
+		targetPath = receivedState[len(statePrefix):]
+	}
+
+	finalRedirect := frontendURL + "/dashboard"
+	if targetPath != "" {
+		finalRedirect = frontendURL + targetPath
+	}
+	http.Redirect(w, r, finalRedirect, http.StatusFound)
+ // Append empty or path
 }
 
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {

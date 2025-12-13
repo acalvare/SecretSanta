@@ -44,7 +44,7 @@ function JoinEvent() {
                     {!user ? (
                         <div style={{ textAlign: 'center' }}>
                             <p style={{ marginBottom: '1rem' }}>You need to sign in to join.</p>
-                            <button onClick={login}>Login with Google</button>
+                            <button onClick={() => login(window.location.pathname)}>Login with Google</button>
                         </div>
                     ) : (
                         <div style={{ textAlign: 'center' }}>
