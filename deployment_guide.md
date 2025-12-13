@@ -114,6 +114,12 @@ Visit `https://secretsanta.yourdomain.com`. You should see the login page!
 ## Troubleshooting
 
 -   **Logs**: Run `docker compose logs -f` in the directory to see errors.
+-   **Cleaning up old containers**: If you renamed services in `docker-compose.yaml` and can't down the old ones, run `docker ps` to find their IDs, then `docker rm -f <container_id>`.
+-   **502 Bad Gateway / Host not found**:
+    *   This means the Frontend cannot find the Backend.
+    *   **Check Network**: Both containers MUST be on the same **Custom Network** (e.g. `secret-santa-net`). They cannot talk by name on the default "Bridge".
+    *   **Check Names**: The backend container MUST be named `secretsanta-backend` exactly.
+    *   **Check Backend Status**: Ensure the backend container is actually running and not restarting.
 -   **Database**: Ensure the `pgdata` folder is writable.
 -   **Google OAuth**: Ensure your Google Console credentials have `https://secretsanta.yourdomain.com` listed in "Authorized JavaScript origins" and "Authorized redirect URIs".
 

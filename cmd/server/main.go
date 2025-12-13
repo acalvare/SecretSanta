@@ -28,6 +28,11 @@ func main() {
 	defer database.Close()
 	log.Println("Connected to database successfully")
 
+	// Run Migrations
+	if err := db.RunMigrations(); err != nil {
+		log.Fatalf("Failed to run migrations: %v", err)
+	}
+
 	// Init OAuth
 	auth.InitOAuth()
 
