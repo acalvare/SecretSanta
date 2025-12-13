@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"os"
 	"secret-santa/internal/auth"
 	"secret-santa/internal/common"
 	"secret-santa/internal/db"
