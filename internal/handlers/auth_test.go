@@ -13,6 +13,7 @@ import (
 	
 	"github.com/stretchr/testify/assert"
 	"golang.org/x/oauth2"
+	"github.com/gorilla/sessions"
 )
 
 func TestHandleLogin_RedirectPersistence(t *testing.T) {
@@ -73,8 +74,18 @@ func TestHandleCallback_RedirectPersistence(t *testing.T) {
 		RedirectURL: "http://localhost:8080/callback",
 	}
 
+	// 3. Override UserInfo URL
+	originalURL := handlers.UserInfoURL
+	handlers.UserInfoURL = mockGoogle.URL + "/userinfo"
+	defer func() { handlers.UserInfoURL = originalURL }()
+
 	repo := db.NewInMemoryRepository()
 	h := handlers.NewAuthHandler(repo)
+	
+	// Ensure Session Store is valid
+	originalStore := common.Store
+	common.Store = sessions.NewCookieStore([]byte("test-secret-key"))
+	defer func() { common.Store = originalStore }()
 	
 	// Test Case: Redirect to /events/123
 	// state = "state-token|/events/123"

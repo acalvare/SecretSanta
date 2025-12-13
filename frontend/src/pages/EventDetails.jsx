@@ -24,6 +24,45 @@ function EventDetails() {
         fetchEvent();
     }, [id]);
 
+    // Initialize Map when target is available
+    useEffect(() => {
+        if (!event || !user || !window.google) return;
+
+        const myMemberInfo = event.members && event.members.find(m => m.user_id === user.id);
+        const target = myMemberInfo?.target_user;
+        const address = target?.address;
+
+        if (address) {
+            const geocoder = new window.google.maps.Geocoder();
+            geocoder.geocode({ address: address }, (results, status) => {
+                if (status === 'OK' && results[0]) {
+                    const location = results[0].geometry.location;
+                    const mapDiv = document.getElementById('target-map');
+                    if (mapDiv) {
+                        const map = new window.google.maps.Map(mapDiv, {
+                            center: location,
+                            zoom: 15,
+                            disableDefaultUI: true, // cleaner look
+                            zoomControl: true,
+                        });
+                        new window.google.maps.Marker({
+                            position: location,
+                            map: map,
+                            title: target.name,
+                            animation: window.google.maps.Animation.DROP,
+                        });
+                    }
+                } else {
+                    console.warn('Geocode was not successful for the following reason: ' + status);
+                    const mapDiv = document.getElementById('target-map');
+                    if (mapDiv) {
+                        mapDiv.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;">Map unavailable for this address</div>';
+                    }
+                }
+            });
+        }
+    }, [event, user]);
+
     if (loading) return <div className="container">Loading...</div>;
     if (!event) return <div className="container">Event not found</div>;
 
@@ -98,6 +137,13 @@ function EventDetails() {
                                 {myTarget.address && <p style={{ margin: '0.5rem 0', fontStyle: 'italic' }}>📍 {myTarget.address}</p>}
                             </div>
                         </div>
+
+                        {/* Google Map Visualization */}
+                        <div id="target-map" style={{ width: '100%', height: '300px', marginTop: '1rem', borderRadius: '8px', background: '#333' }}></div>
+
+                        <script>
+                            {/* Logic to init map is better inside useEffect */}
+                        </script>
 
                         <GiftUpload
                             eventId={event.id}
