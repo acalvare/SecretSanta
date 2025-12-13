@@ -17,6 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+    
+    # Secrets for tests
+    env:
+      SESSION_SECRET: "ci-test-secret-key-must-be-long-enough"
 
     - name: Set up Go
       uses: actions/setup-go@v4
