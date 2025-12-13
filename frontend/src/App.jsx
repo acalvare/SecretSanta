@@ -6,6 +6,7 @@ import CreateEvent from './pages/CreateEvent';
 import EventDetails from './pages/EventDetails';
 import JoinEvent from './pages/JoinEvent';
 import RegisterAddress from './pages/RegisterAddress';
+import Navigation from './components/Navigation';
 import './index.css';
 
 const ProtectedRoute = ({ children }) => {
@@ -37,6 +38,7 @@ function App() {
   return (
     <AuthProvider>
       <Router>
+        <Navigation />
         <AppRoutes />
       </Router>
     </AuthProvider>

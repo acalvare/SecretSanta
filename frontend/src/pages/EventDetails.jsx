@@ -38,7 +38,7 @@ function EventDetails() {
     };
 
     const updateStatus = async (status) => {
-        if (!confirm(`Are you sure you want to change status to ${status}?`)) return;
+        // if (!confirm(`Are you sure you want to change status to ${status}?`)) return;
         try {
             await axios.post(`/api/events/${id}/status`, { status });
             fetchEvent();
