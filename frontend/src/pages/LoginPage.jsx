@@ -28,7 +28,7 @@ function LoginPage() {
                 <h1>🎅 Secret Santa</h1>
                 <p>Organize your holiday gift exchange with ease.</p>
                 <button
-                    onClick={login}
+                    onClick={() => login()}
                     className="login-btn"
                 >
                     Sign in with Google
