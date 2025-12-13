@@ -77,6 +77,9 @@ GOOGLE_REDIRECT_URL=https://secretsanta.yourdomain.com/auth/google/callback
 
 # Domain
 FRONTEND_URL=https://secretsanta.yourdomain.com
+
+# Ports
+FRONTEND_PORT=8080 # Change this if 8080 is taken on Unraid
 ```
 
 > **Note**: Update `FRONTEND_URL` to the domain you plan to use with Cloudflare.
@@ -91,7 +94,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Verify that 3 containers are running: `backend`, `frontend`, `db`.
+Verify that 3 containers are running: `secretsanta-backend`, `secretsanta-frontend`, `secretsanta-db`.
 
 ## 6. Configure Cloudflare Tunnel
 

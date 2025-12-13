@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  db:
+  secretsanta-db:
     image: postgres:15-alpine
     restart: always
     environment:
@@ -13,13 +13,14 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
 
-  backend:
+  secretsanta-backend:
     build: .
     restart: always
-    expose:
-      - "8080"
+    ports:
+      - "127.0.0.1:8080:8080"
     environment:
-      - DB_HOST=db
+      PORT: "8080"
+      DB_HOST: "secretsanta-db"
       - DB_PORT=5432
       - DB_USER=postgres
       - DB_PASSWORD=secret
@@ -32,15 +33,16 @@ services:
     volumes:
       - ./uploads:/app/uploads
     depends_on:
-      - db
+      secretsanta-db:
+        condition: service_healthy
 
-  frontend:
+  secretsanta-frontend:
     build: ./frontend
     restart: always
     ports:
       - "80:80"
     depends_on:
-      - backend
+      - secretsanta-backend
 
 volumes:
   db_data:

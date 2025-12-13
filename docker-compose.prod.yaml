@@ -1,5 +1,5 @@
 services:
-  db:
+  secretsanta-db:
     image: postgres:15-alpine
     restart: always
     environment:
@@ -16,15 +16,15 @@ services:
       timeout: 5s
       retries: 5
 
-  backend:
+  secretsanta-backend:
     image: ghcr.io/acalvare/secretsanta-backend:latest
     restart: always
     depends_on:
-      db:
+      secretsanta-db:
         condition: service_healthy
     environment:
       PORT: "8080"
-      DB_HOST: "db"
+      DB_HOST: "secretsanta-db"
       DB_PORT: "5432"
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-secret}
@@ -41,13 +41,13 @@ services:
     networks:
       - secret-santa-net
 
-  frontend:
+  secretsanta-frontend:
     image: ghcr.io/acalvare/secretsanta-frontend:latest
     restart: always
     ports:
-      - "8080:80" # Maps container 80 to Host 8080. Point Cloudflare Tunnel here.
+      - "${FRONTEND_PORT:-8080}:80" # Maps container 80 to Host Port (Default 8080).
     depends_on:
-      - backend
+      - secretsanta-backend
     networks:
       - secret-santa-net
 
