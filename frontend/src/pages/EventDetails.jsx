@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { loadGoogleMaps } from '../utils/googleMapsLoader';
+import EventTimeline from '../components/EventTimeline';
 import GiftUpload from '../components/GiftUpload';
 import VotingSection from '../components/VotingSection';
 import ResultsSection from '../components/ResultsSection';
@@ -80,7 +81,7 @@ function EventDetails() {
     };
 
     const updateStatus = async (status) => {
-        // if (!confirm(`Are you sure you want to change status to ${status}?`)) return;
+        if (!confirm(`Are you sure you want to change status to ${status}?`)) return;
         try {
             await axios.post(`/api/events/${id}/status`, { status });
             fetchEvent();
@@ -115,6 +116,8 @@ function EventDetails() {
                     </div>
                 </div>
 
+                <EventTimeline status={event.status} />
+
                 {event.status === 'REGISTRATION' && (
                     <div className="invite-box">
                         <h3>Invite Friends</h3>
@@ -143,10 +146,6 @@ function EventDetails() {
 
                         {/* Google Map Visualization */}
                         <div id="target-map" style={{ width: '100%', height: '300px', marginTop: '1rem', borderRadius: '8px', background: '#333' }}></div>
-
-                        <script>
-                            {/* Logic to init map is better inside useEffect */}
-                        </script>
 
                         <GiftUpload
                             eventId={event.id}
