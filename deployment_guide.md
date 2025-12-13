@@ -11,7 +11,9 @@ This guide walks you through deploying the Secret Santa application to your Unra
 
 ## 1. Setup GitHub Container Registry (GHCR) Access
 
-The GitHub Action (`.github/workflows/publish.yml`) automatically builds and pushes Docker images to GHCR when you push to `main`.
+The GitHub Action (`.github/workflows/publish.yml`) acts as a full CI/CD pipeline.
+1.  It runs unit and integration tests.
+2.  **If tests pass**, it builds and pushes Docker images to GHCR (only on `main` branch).
 
 No extra configuration is needed on GitHub side, as it uses the default `GITHUB_TOKEN`.
 
