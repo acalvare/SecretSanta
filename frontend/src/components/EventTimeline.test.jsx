@@ -41,14 +41,9 @@ describe('EventTimeline Component', () => {
         expect(step.className).toContain('font-bold');
     });
 
-    it('provides descriptions on hover', () => {
+    it('renders descriptions (custom tooltips)', () => {
         render(<EventTimeline status="DRAFT" />);
-        const regStep = screen.getByText('Registration');
-        // Check finding by title directly or checking attribute
-        // The text element is inside the wrapper which has the title.
-        // closest('div') returns the text element itself.
-        // We want the parent wrapper.
-        const wrapper = regStep.closest('[title]');
-        expect(wrapper).toHaveAttribute('title', 'Invite friends and join the event.');
+        // Descriptions should be present in the DOM (even if visually hidden/transparent until hover)
+        expect(screen.getByText('Invite friends and join the event.')).toBeInTheDocument();
     });
 });
