@@ -36,10 +36,9 @@ function Dashboard() {
                             to={`/events/${event.id}`}
                             className="card"
                             style={{
-                                textDecoration: 'none',
-                                color: 'inherit',
-                                display: 'block', // Ensure it behaves like a block card
-                                height: '100%'
+                                display: 'block',
+                                height: '100%',
+                                transition: 'transform 0.2s'
                             }}
                         >
                             <h3>{event.name}</h3>
