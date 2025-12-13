@@ -11,6 +11,7 @@ import (
 	"secret-santa/internal/models"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 )
 
 type EventHandler struct {
@@ -225,50 +226,76 @@ func (h *EventHandler) UploadGift(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var imageURL, videoURL *string
-
-	// Handle Image
-	file, header, err := r.FormFile("image")
-	if err == nil {
+	// Helper for secure upload
+	handleFile := func(fileKey string, allowedTypes map[string]string) (*string, error) {
+		file, _, err := r.FormFile(fileKey)
+		if err != nil {
+			if err == http.ErrMissingFile {
+				return nil, nil // No file uploaded
+			}
+			return nil, err
+		}
 		defer file.Close()
-		filename := fmt.Sprintf("%s_image_%s", userID, header.Filename)
-		path := fmt.Sprintf("%s/%s", uploadDir, filename)
+
+		// 1. Magic Number Check
+		buff := make([]byte, 512)
+		if _, err := file.Read(buff); err != nil {
+			return nil, fmt.Errorf("failed to sniff file")
+		}
+		contentType := http.DetectContentType(buff)
 		
+		// Reset file pointer
+		if _, err := file.Seek(0, 0); err != nil {
+			return nil, fmt.Errorf("failed to reset file pointer")
+		}
+
+		// 2. Validate Type
+		ext, allowed := allowedTypes[contentType]
+		if !allowed {
+			return nil, fmt.Errorf("file type %s not allowed", contentType)
+		}
+
+		// 3. Generate Random Filename
+		filename := fmt.Sprintf("%s%s", uuid.NewString(), ext)
+		path := fmt.Sprintf("%s/%s", uploadDir, filename)
+
 		dst, err := os.Create(path)
 		if err != nil {
-			http.Error(w, "Failed to save image", http.StatusInternalServerError)
-			return
+			return nil, err
 		}
 		defer dst.Close()
-		
+
 		if _, err := io.Copy(dst, file); err != nil {
-			http.Error(w, "Failed to write image", http.StatusInternalServerError)
-			return
+			return nil, err
 		}
+		
 		url := fmt.Sprintf("/static/%s", path)
-		imageURL = &url
+		return &url, nil
+	}
+
+	// Handle Image
+	imageTypes := map[string]string{
+		"image/jpeg": ".jpg",
+		"image/png":  ".png",
+		"image/gif":  ".gif",
+	}
+	imageURL, err := handleFile("image", imageTypes)
+	if err != nil {
+		fmt.Printf("Image upload error: %v\n", err)
+		http.Error(w, "Invalid image: "+err.Error(), http.StatusBadRequest)
+		return
 	}
 
 	// Handle Video
-	fileV, headerV, errV := r.FormFile("video")
-	if errV == nil {
-		defer fileV.Close()
-		filename := fmt.Sprintf("%s_video_%s", userID, headerV.Filename)
-		path := fmt.Sprintf("%s/%s", uploadDir, filename)
-		
-		dst, err := os.Create(path)
-		if err != nil {
-			http.Error(w, "Failed to save video", http.StatusInternalServerError)
-			return
-		}
-		defer dst.Close()
-		
-		if _, err := io.Copy(dst, fileV); err != nil {
-			http.Error(w, "Failed to write video", http.StatusInternalServerError)
-			return
-		}
-		url := fmt.Sprintf("/static/%s", path)
-		videoURL = &url
+	videoTypes := map[string]string{
+		"video/mp4":       ".mp4",
+		"video/quicktime": ".mov",
+	}
+	videoURL, err := handleFile("video", videoTypes)
+	if err != nil {
+		fmt.Printf("Video upload error: %v\n", err)
+		http.Error(w, "Invalid video: "+err.Error(), http.StatusBadRequest)
+		return
 	}
 
 	var commentPtr *string

@@ -27,11 +27,14 @@ func TestGiftUploadWorkflow(t *testing.T) {
 	
 	event, _ := repo.CreateEvent(context.Background(), ownerID, "Holiday Party")
 	
-	// Simulate event being in MATCHED state so uploads are allowed (conceptually)
+	// Simulate event being in MATCHED state so uploads are allowed
 	repo.UpdateEventStatus(context.Background(), event.ID, models.StatusMatched)
 
+	// Minimal Valid PNG Header
+	validImgBytes := []byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}
+
 	// 3. Helper to make request
-	makeUploadRequest := func(title, comment string) *httptest.ResponseRecorder {
+	makeUploadRequest := func(title, comment string, fileBytes []byte) *httptest.ResponseRecorder {
 		body := &bytes.Buffer{}
 		writer := multipart.NewWriter(body)
 		
@@ -41,9 +44,12 @@ func TestGiftUploadWorkflow(t *testing.T) {
 		if comment != "" {
 			writer.WriteField("comment", comment)
 		}
-		// Add dummy file
-		part, _ := writer.CreateFormFile("image", "gift.jpg")
-		part.Write([]byte("fake image content"))
+		
+		// Add file
+		if fileBytes != nil {
+			part, _ := writer.CreateFormFile("image", "gift.png")
+			part.Write(fileBytes)
+		}
 		
 		writer.Close()
 
@@ -63,12 +69,12 @@ func TestGiftUploadWorkflow(t *testing.T) {
 		return rr
 	}
 
-	// 4. Test Case: First Upload
+	// 4. Test Case: First Upload (Success)
 	t.Run("First Upload", func(t *testing.T) {
-		rr := makeUploadRequest("Super Cool Gadget", "Enjoy!")
+		rr := makeUploadRequest("Super Cool Gadget", "Enjoy!", validImgBytes)
 		
 		if rr.Code != http.StatusOK {
-			t.Errorf("Expected status 200, got %d", rr.Code)
+			t.Errorf("Expected status 200, got %d. Body: %s", rr.Code, rr.Body.String())
 		}
 
 		// Verify DB State
@@ -92,9 +98,9 @@ func TestGiftUploadWorkflow(t *testing.T) {
 		}
 	})
 
-	// 5. Test Case: Edit/Update (Overwrite)
+	// 5. Test Case: Edit/Update (Success Overwrite)
 	t.Run("Update Gift", func(t *testing.T) {
-		rr := makeUploadRequest("Better Gadget", "Actually, I changed my mind.")
+		rr := makeUploadRequest("Better Gadget", "Actually, I changed my mind.", validImgBytes)
 		
 		if rr.Code != http.StatusOK {
 			t.Errorf("Expected status 200, got %d", rr.Code)
@@ -117,5 +123,38 @@ func TestGiftUploadWorkflow(t *testing.T) {
 		if me.GiftComment == nil || *me.GiftComment != "Actually, I changed my mind." {
 			t.Errorf("Expected updated comment, got %v", me.GiftComment)
 		}
+	})
+
+	// 6. Test Case: Malicious File (Security Check)
+	t.Run("Malicious File", func(t *testing.T) {
+		// Exploitative content but masquerading with .jpg extension
+		// Content is plain text/PHP, so magic number check should fail
+		maliciousBytes := []byte("<?php system('rm -rf /'); ?>")
+		
+		// Create request manually to control filename extension vs content
+		body := &bytes.Buffer{}
+		writer := multipart.NewWriter(body)
+		part, _ := writer.CreateFormFile("image", "exploit.php.jpg") // Extension suggests valid
+		part.Write(maliciousBytes)                                  // Content is invalid
+		writer.Close()
+
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/events/%s/gift", event.ID), body)
+		req.Header.Set("Content-Type", writer.FormDataContentType())
+		
+		// Context
+		ctx := context.WithValue(req.Context(), common.UserIDKey, ownerID)
+		rctx := chi.NewRouteContext()
+		rctx.URLParams.Add("id", event.ID)
+		ctx = context.WithValue(ctx, chi.RouteCtxKey, rctx)
+
+		rr := httptest.NewRecorder()
+		handler.UploadGift(rr, req.WithContext(ctx))
+
+		if rr.Code != http.StatusBadRequest {
+			t.Errorf("Expected 400 Bad Request for malicious file, got %d", rr.Code)
+		}
+		
+		// Ideally verify error message?
+		// "Invalid image: file type text/plain; charset=utf-8 not allowed"
 	})
 }
