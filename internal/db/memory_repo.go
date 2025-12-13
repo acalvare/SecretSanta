@@ -292,6 +292,23 @@ func (repo *InMemoryRepository) CastPresentVote(ctx context.Context, eventID, vo
 	repo.mu.Lock()
 	defer repo.mu.Unlock()
 
+	// Validation: Nominee must be in event
+	members, ok := repo.Memberships[eventID]
+	if !ok {
+		return fmt.Errorf("event not found")
+	}
+	
+	isMember := false
+	for _, m := range members {
+		if m.UserID == nomineeID {
+			isMember = true
+			break
+		}
+	}
+	if !isMember {
+		return fmt.Errorf("nominee is not a member of this event")
+	}
+
 	votes := repo.VotesPresent[eventID]
 	// Upsert logic
 	found := false

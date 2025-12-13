@@ -62,6 +62,15 @@ To ensure the frontend builds with your Google Maps Key:
 
 Go to your GitHub Repository -> **Actions** tab to verify that the "Publish Docker Images" workflow succeeds.
 
+## Test Coverage Assurance
+- **Goal**: Reach high confidence by filling testing gaps.
+- **Identified Gaps**:
+    1.  **Middleware**: `EnsureAuth` is mocked in integration tests but never tested securely in isolation.
+    2.  **Voting**: `VoteHandler` lacks edge case coverage (invalid votes, double voting).
+- **Plan**:
+    1.  Create `internal/middleware/middleware_test.go`.
+    2.  Create `internal/handlers/vote_test.go`.
+
 ## 3. Prepare Unraid
 
 1.  **Create a folder** on Unraid for the app (e.g., `/mnt/user/appdata/secretsanta`).
