@@ -1,7 +1,7 @@
 # Binaries
 /main
+/server
 /bin/
-server
 
 # Modules
 node_modules/
@@ -35,5 +35,4 @@ dist/
 coverage/
 test-results/
 debug/docker-compose.yaml
-.gitignore
 debug/errors.log

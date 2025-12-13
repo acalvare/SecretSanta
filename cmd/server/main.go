@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -18,7 +19,11 @@ import (
 )
 
 func main() {
-	log.Println("Starting Secret Santa Server...")
+	handler := slog.NewJSONHandler(os.Stdout, nil)
+	logger := slog.New(handler)
+	slog.SetDefault(logger)
+
+	slog.Info("Starting Secret Santa Server...")
 
 	// Connect to Database
 	database, err := db.Connect()

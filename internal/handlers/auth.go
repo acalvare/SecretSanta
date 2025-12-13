@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"os"
 	"secret-santa/internal/auth"
@@ -43,6 +44,7 @@ func (h *AuthHandler) HandleCallback(w http.ResponseWriter, r *http.Request) {
 
 	token, err := auth.GoogleOAuthConfig.Exchange(context.Background(), code)
 	if err != nil {
+		slog.Error("OAuth Exchange Failed", "error", err)
 		http.Error(w, "Failed to exchange token", http.StatusInternalServerError)
 		return
 	}
