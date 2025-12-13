@@ -15,7 +15,26 @@ The GitHub Action (`.github/workflows/publish.yml`) automatically builds and pus
 
 No extra configuration is needed on GitHub side, as it uses the default `GITHUB_TOKEN`.
 
-## 2. Trigger the Build
+## 2. Setup Google OAuth (Critical Step)
+
+To allow users to log in, you must configure a Google Cloud Project:
+
+1.  Go to the [Google Cloud Console](https://console.cloud.google.com/).
+2.  Create a **New Project**.
+3.  Go to **APIs & Services** -> **OAuth consent screen**.
+    *   Select **External**.
+    *   Fill in App Name ("Secret Santa"), User Support Email, and Developer Contact Info.
+    *   Scopes: Add `.../auth/userinfo.email` and `.../auth/userinfo.profile`.
+    *   Add Test Users: Add the Google emails of everyone you want to invite (or "Publish" the app to skip this, but be careful with verification).
+4.  Go to **Credentials** -> **Create Credentials** -> **OAuth client ID**.
+    *   **Application type**: Web application.
+    *   **Name**: Secret Santa Unraid.
+    *   **Authorized JavaScript origins**: `https://secretsanta.yourdomain.com` (Your actual domain).
+    *   **Authorized redirect URIs**: `https://secretsanta.yourdomain.com/auth/google/callback`.
+    *   **For Local/IP Access**: If you want to access via IP (e.g., `http://192.168.1.50:8080`), you **MUST** add that URI to both fields as well (e.g., origin: `http://192.168.1.50:8080`, callback: `http://192.168.1.50:8080/auth/google/callback`). Google requires exact matches.
+5.  Copy the **Client ID** and **Client Secret** for step 5.
+
+## 3. Trigger the Build
 
 Push your changes to the `main` branch to trigger the build:
 
@@ -92,3 +111,46 @@ Visit `https://secretsanta.yourdomain.com`. You should see the login page!
 -   **Logs**: Run `docker compose logs -f` in the directory to see errors.
 -   **Database**: Ensure the `pgdata` folder is writable.
 -   **Google OAuth**: Ensure your Google Console credentials have `https://secretsanta.yourdomain.com` listed in "Authorized JavaScript origins" and "Authorized redirect URIs".
+
+## Alternative: "Add Container" UI (Manual Method)
+
+If you prefer using the native Unraid "Add Container" UI instead of Docker Compose, you must create **three separate containers** and manually link them. This is more complex but possible.
+
+### 1. Create a Custom Network
+Open Unraid Terminal:
+```bash
+docker network create secret-santa-net
+```
+
+### 2. Add Database Container
+*   **Name**: `secretsanta-db`
+*   **Repository**: `postgres:15-alpine`
+*   **Network Type**: `Custom: secret-santa-net`
+*   **Variables**:
+    *   `POSTGRES_USER`: `postgres`
+    *   `POSTGRES_PASSWORD`: `secret`
+    *   `POSTGRES_DB`: `secretsanta`
+*   **Paths**:
+    *   `/var/lib/postgresql/data` -> `/mnt/user/appdata/secretsanta/pgdata`
+
+### 3. Add Backend Container
+*   **Name**: `secretsanta-backend`
+*   **Repository**: `ghcr.io/acalvare/secretsanta-backend:latest`
+*   **Network Type**: `Custom: secret-santa-net`
+*   **Variables** (Add for each env var):
+    *   `PORT`: `8080`
+    *   `DB_HOST`: `secretsanta-db`
+    *   `DB_USER`, `DB_PASSWORD`, `DB_NAME`: (Same as above)
+    *   `FRONTEND_URL`, `GOOGLE_CLIENT_ID`, etc...
+*   **Paths**:
+    *   `/app/uploads` -> `/mnt/user/appdata/secretsanta/uploads`
+
+### 4. Add Frontend Container
+*   **Name**: `secretsanta-frontend`
+*   **Repository**: `ghcr.io/acalvare/secretsanta-frontend:latest`
+*   **Network Type**: `Custom: secret-santa-net`
+*   **Privileged**: No
+*   **Ports**:
+    *   Container Port `80` -> Host Port `8080` (or your choice)
+
+Once all three are running, point your Cloudflare Tunnel to the **Frontend** host port.
