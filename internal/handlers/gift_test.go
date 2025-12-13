@@ -157,4 +157,35 @@ func TestGiftUploadWorkflow(t *testing.T) {
 		// Ideally verify error message?
 		// "Invalid image: file type text/plain; charset=utf-8 not allowed"
 	})
+
+	// 7. Test Case: Non-Member Upload (DoS Security Check)
+	t.Run("Non-Member Upload", func(t *testing.T) {
+		// New Stranger User
+		stranger := &models.User{GoogleID: "gid_999", Name: "Stranger", Email: "stranger@danger.com"}
+		repo.CreateOrUpdateUser(context.Background(), stranger)
+		
+		// 32MB buffer is too big for memory, but let's try a small file
+		rr := httptest.NewRecorder()
+		
+		// Manual Request Construction for stranger
+		body := &bytes.Buffer{}
+		writer := multipart.NewWriter(body)
+		part, _ := writer.CreateFormFile("image", "spam.png")
+		part.Write(validImgBytes)
+		writer.Close()
+
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/events/%s/gift", event.ID), body)
+		req.Header.Set("Content-Type", writer.FormDataContentType())
+		
+		ctx := context.WithValue(req.Context(), common.UserIDKey, stranger.ID)
+		rctx := chi.NewRouteContext()
+		rctx.URLParams.Add("id", event.ID)
+		ctx = context.WithValue(ctx, chi.RouteCtxKey, rctx)
+
+		handler.UploadGift(rr, req.WithContext(ctx))
+
+		if rr.Code != http.StatusForbidden {
+			t.Errorf("Expected 403 Forbidden for non-member, got %d", rr.Code)
+		}
+	})
 }

@@ -171,3 +171,12 @@ func (db *Database) GetMembers(ctx context.Context, eventID string) ([]models.Me
 	}
 	return members, nil
 }
+
+func (db *Database) CheckMembership(ctx context.Context, eventID, userID string) (bool, error) {
+	query := `SELECT count(*) FROM memberships WHERE event_id = $1 AND user_id = $2`
+	var count int
+	if err := db.Pool.QueryRow(ctx, query, eventID, userID).Scan(&count); err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}

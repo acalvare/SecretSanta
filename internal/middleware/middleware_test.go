@@ -64,3 +64,10 @@ func TestEnsureAuth(t *testing.T) {
 		assert.Contains(t, rr.Body.String(), "Safe Content: user_123")
 	})
 }
+
+func TestSessionConfiguration(t *testing.T) {
+	// Verify Init Defaults
+	assert.True(t, common.Store.Options.HttpOnly, "HttpOnly should be true")
+	assert.Equal(t, http.SameSiteLaxMode, common.Store.Options.SameSite, "SameSite should be Lax")
+	// Secure depends on env var, in test value might be false (default)
+}

@@ -28,4 +28,7 @@ type Repository interface {
 	CastPresentVote(ctx context.Context, eventID, voterID, nomineeID string) error
 	CastGuess(ctx context.Context, eventID, guesserID, subjectID, predictedSantaID string) error
 	GetResults(ctx context.Context, eventID string) (*EventResults, error)
+
+	// Utils
+	CheckMembership(ctx context.Context, eventID, userID string) (bool, error)
 }

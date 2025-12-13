@@ -447,3 +447,19 @@ type UserScore struct {
 	UserID string
 	Score  int
 }
+
+func (repo *InMemoryRepository) CheckMembership(ctx context.Context, eventID, userID string) (bool, error) {
+	repo.mu.RLock()
+	defer repo.mu.RUnlock()
+
+	members, ok := repo.Memberships[eventID]
+	if !ok {
+		return false, nil
+	}
+	for _, m := range members {
+		if m.UserID == userID {
+			return true, nil
+		}
+	}
+	return false, nil
+}

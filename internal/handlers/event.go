@@ -210,8 +210,22 @@ func (h *EventHandler) UploadGift(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(common.UserIDKey).(string)
 	eventID := chi.URLParam(r, "id")
 
-	// 32MB max
-	r.ParseMultipartForm(32 << 20)
+	// 1. Security Check: verify membership BEFORE accepting file stream
+	isMember, err := h.DB.CheckMembership(r.Context(), eventID, userID)
+	if err != nil {
+		http.Error(w, "Failed to check membership", http.StatusInternalServerError)
+		return
+	}
+	if !isMember {
+		http.Error(w, "You are not a member of this event", http.StatusForbidden)
+		return
+	}
+
+	// 2. Accept Payload (32MB max)
+	if err := r.ParseMultipartForm(32 << 20); err != nil {
+		http.Error(w, "File too large or invalid multipart", http.StatusBadRequest)
+		return
+	}
 	
 	fmt.Printf("Received upload request for event %s from user %s\n", eventID, userID)
 
