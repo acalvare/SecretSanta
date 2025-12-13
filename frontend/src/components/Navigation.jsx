@@ -7,16 +7,8 @@ function Navigation() {
     if (!user) return null;
 
     return (
-        <nav style={{
-            background: 'var(--card-bg)', // Match card background or use a distinct color
-            padding: '1rem 2rem',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-            marginBottom: '2rem',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-        }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+        <nav className="navbar">
+            <div className="nav-links">
                 <Link to="/dashboard" style={{
                     fontSize: '1.25rem',
                     fontWeight: 'bold',
@@ -33,7 +25,7 @@ function Navigation() {
                 </Link>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div className="nav-user">
                 <span>{user.name}</span>
                 <button
                     onClick={logout}

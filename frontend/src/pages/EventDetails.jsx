@@ -50,14 +50,14 @@ function EventDetails() {
     return (
         <div className="container">
             <div className="card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div className="event-header">
                     <div>
                         <h1>{event.name}</h1>
                         <span className="status-badge" style={{ background: 'var(--secondary-color)', padding: '4px 8px', borderRadius: '4px' }}>
                             {event.status}
                         </span>
                     </div>
-                    <div style={{ display: 'flex', gap: '10px' }}>
+                    <div className="event-actions">
                         {isOwner && event.status === 'DRAFT' && (
                             <button onClick={() => updateStatus('REGISTRATION')}>Open Registration</button>
                         )}
@@ -74,10 +74,10 @@ function EventDetails() {
                 </div>
 
                 {event.status === 'REGISTRATION' && (
-                    <div style={{ marginTop: '2rem', background: 'rgba(255,255,255,0.05)', padding: '1rem', borderRadius: '8px' }}>
+                    <div className="invite-box">
                         <h3>Invite Friends</h3>
                         <p>Share this link to let people join:</p>
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <div className="invite-controls">
                             <input readOnly value={`${window.location.origin}/invite/${event.join_code}`} />
                             <button onClick={copyInviteLink}>Copy</button>
                         </div>
