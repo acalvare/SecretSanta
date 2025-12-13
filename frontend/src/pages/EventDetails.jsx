@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { loadGoogleMaps } from '../utils/googleMapsLoader';
 import GiftUpload from '../components/GiftUpload';
 import VotingSection from '../components/VotingSection';
 import ResultsSection from '../components/ResultsSection';
@@ -26,40 +27,42 @@ function EventDetails() {
 
     // Initialize Map when target is available
     useEffect(() => {
-        if (!event || !user || !window.google) return;
+        if (!event || !user) return;
 
         const myMemberInfo = event.members && event.members.find(m => m.user_id === user.id);
         const target = myMemberInfo?.target_user;
         const address = target?.address;
 
         if (address) {
-            const geocoder = new window.google.maps.Geocoder();
-            geocoder.geocode({ address: address }, (results, status) => {
-                if (status === 'OK' && results[0]) {
-                    const location = results[0].geometry.location;
-                    const mapDiv = document.getElementById('target-map');
-                    if (mapDiv) {
-                        const map = new window.google.maps.Map(mapDiv, {
-                            center: location,
-                            zoom: 15,
-                            disableDefaultUI: true, // cleaner look
-                            zoomControl: true,
-                        });
-                        new window.google.maps.Marker({
-                            position: location,
-                            map: map,
-                            title: target.name,
-                            animation: window.google.maps.Animation.DROP,
-                        });
+            loadGoogleMaps().then(maps => {
+                const geocoder = new maps.Geocoder();
+                geocoder.geocode({ address: address }, (results, status) => {
+                    if (status === 'OK' && results[0]) {
+                        const location = results[0].geometry.location;
+                        const mapDiv = document.getElementById('target-map');
+                        if (mapDiv) {
+                            const map = new maps.Map(mapDiv, {
+                                center: location,
+                                zoom: 15,
+                                disableDefaultUI: true,
+                                zoomControl: true,
+                            });
+                            new maps.Marker({
+                                position: location,
+                                map: map,
+                                title: target.name,
+                                animation: maps.Animation.DROP,
+                            });
+                        }
+                    } else {
+                        console.warn('Geocode was not successful for the following reason: ' + status);
+                        const mapDiv = document.getElementById('target-map');
+                        if (mapDiv) {
+                            mapDiv.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;">Map unavailable for this address</div>';
+                        }
                     }
-                } else {
-                    console.warn('Geocode was not successful for the following reason: ' + status);
-                    const mapDiv = document.getElementById('target-map');
-                    if (mapDiv) {
-                        mapDiv.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;">Map unavailable for this address</div>';
-                    }
-                }
-            });
+                });
+            }).catch(err => console.error(err));
         }
     }, [event, user]);
 

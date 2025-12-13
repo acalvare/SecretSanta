@@ -45,6 +45,20 @@ git add .
 git commit -m "Add production deployment files"
 git push origin main
 ```
+git push origin main
+```
+
+## 3.5. Configure GitHub Secrets (For Google Maps)
+
+To ensure the frontend builds with your Google Maps Key:
+
+1.  Go to your GitHub Repository -> **Settings** -> **Secrets and variables** -> **Actions**.
+2.  Click **New repository secret**.
+3.  **Name**: `VITE_GOOGLE_MAPS_API_KEY`
+4.  **Value**: Your Google Maps API Key (starts with `AIza...`).
+5.  Click **Add secret**.
+
+## 3.6. Check Build
 
 Go to your GitHub Repository -> **Actions** tab to verify that the "Publish Docker Images" workflow succeeds.
 

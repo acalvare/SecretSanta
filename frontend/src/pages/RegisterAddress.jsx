@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { loadGoogleMaps } from '../utils/googleMapsLoader';
 
 function RegisterAddress() {
     const { setUser, user } = useAuth();
@@ -11,21 +12,23 @@ function RegisterAddress() {
 
     // Initialize Autocomplete
     useEffect(() => {
-        if (!window.google) return; // Wait for script
+        let autocomplete = null;
 
-        const input = document.getElementById('address-input');
-        if (input) {
-            const autocomplete = new window.google.maps.places.Autocomplete(input, {
-                types: ['address'],
-            });
+        loadGoogleMaps().then((maps) => {
+            const input = document.getElementById('address-input');
+            if (input) {
+                autocomplete = new maps.places.Autocomplete(input, {
+                    types: ['address'],
+                });
 
-            autocomplete.addListener('place_changed', () => {
-                const place = autocomplete.getPlace();
-                if (place.formatted_address) {
-                    setAddress(place.formatted_address);
-                }
-            });
-        }
+                autocomplete.addListener('place_changed', () => {
+                    const place = autocomplete.getPlace();
+                    if (place.formatted_address) {
+                        setAddress(place.formatted_address);
+                    }
+                });
+            }
+        }).catch(err => console.error("Maps load error:", err));
     }, []);
 
     const handleSubmit = async (e) => {

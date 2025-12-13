@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { loadGoogleMaps } from '../utils/googleMapsLoader';
 
 function Dashboard() {
     const { user } = useAuth();
@@ -18,22 +19,24 @@ function Dashboard() {
 
     // Check Address Validity
     useEffect(() => {
-        if (!user?.address || !window.google) return;
+        if (!user?.address) return;
 
         // Simple check: Attempt to geocode.
         // Optimization: Could store "address_verified" in local storage to avoid repeated API calls.
         const cached = sessionStorage.getItem('address_verified');
         if (cached === user.address) return;
 
-        const geocoder = new window.google.maps.Geocoder();
-        geocoder.geocode({ address: user.address }, (results, status) => {
-            if (status !== 'OK' || !results[0]) {
-                setAddressWarning(true);
-            } else {
-                setAddressWarning(false);
-                sessionStorage.setItem('address_verified', user.address);
-            }
-        });
+        loadGoogleMaps().then(maps => {
+            const geocoder = new maps.Geocoder();
+            geocoder.geocode({ address: user.address }, (results, status) => {
+                if (status !== 'OK' || !results[0]) {
+                    setAddressWarning(true);
+                } else {
+                    setAddressWarning(false);
+                    sessionStorage.setItem('address_verified', user.address);
+                }
+            });
+        }).catch(err => console.error(err));
     }, [user]);
 
     if (loading) return <div className="container">Loading events...</div>;
