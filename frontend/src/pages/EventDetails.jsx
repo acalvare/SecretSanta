@@ -99,7 +99,11 @@ function EventDetails() {
                             </div>
                         </div>
 
-                        <GiftUpload eventId={event.id} onUploadSuccess={fetchEvent} />
+                        <GiftUpload
+                            eventId={event.id}
+                            onUploadSuccess={fetchEvent}
+                            existingGift={myMemberInfo}
+                        />
                     </div>
                 )}
 

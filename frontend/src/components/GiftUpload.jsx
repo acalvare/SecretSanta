@@ -1,12 +1,21 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-function GiftUpload({ eventId, onUploadSuccess }) {
-    const [image, setImage] = useState(null);
+function GiftUpload({ eventId, onUploadSuccess, existingGift }) {
+    // Initialize with existing data if available
+    const [image, setImage] = useState(null); // File objects cannot be pre-filled securely
     const [video, setVideo] = useState(null);
-    const [comment, setComment] = useState('');
-    const [title, setTitle] = useState('');
+    const [comment, setComment] = useState(existingGift?.gift_comment || '');
+    const [title, setTitle] = useState(existingGift?.gift_title || '');
     const [uploading, setUploading] = useState(false);
+
+    // Update state if existingGift changes (e.g. after refresh)
+    useEffect(() => {
+        if (existingGift) {
+            setTitle(existingGift.gift_title || '');
+            setComment(existingGift.gift_comment || '');
+        }
+    }, [existingGift]);
 
     const handleFileChange = (e, setter) => {
         setter(e.target.files[0]);
@@ -14,10 +23,13 @@ function GiftUpload({ eventId, onUploadSuccess }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!title && !image && !video) {
+        // If editing, allow keeping existing title if not changed? Yes, state has it.
+        // But if clearing title? Required field.
+        if (!title) {
             alert('Please provide a title for your gift.');
             return;
         }
+
         setUploading(true);
         const formData = new FormData();
         if (image) formData.append('image', image);
@@ -29,7 +41,7 @@ function GiftUpload({ eventId, onUploadSuccess }) {
             await axios.post(`/api/events/${eventId}/gift`, formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
-            alert('Gift uploaded successfully!');
+            alert('Gift updated successfully!');
             onUploadSuccess();
         } catch (err) {
             console.error(err);
@@ -39,10 +51,16 @@ function GiftUpload({ eventId, onUploadSuccess }) {
         }
     };
 
+    const isEditing = !!existingGift?.gift_title;
+
     return (
-        <div style={{ marginTop: '2rem', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
-            <h3>🎁 Upload Received Gift</h3>
-            <p>Share what you got! <strong>Gift Title</strong> is required, photo/video is optional.</p>
+        <div style={{ marginTop: '2rem', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '8px', background: 'var(--card-bg)' }}>
+            <h3>{isEditing ? '✏️ Edit Your Gift' : '🎁 Upload Received Gift'}</h3>
+            <p>
+                {isEditing
+                    ? 'Need to make changes? Update the details below. (Files will be overwritten only if you select new ones)'
+                    : 'Share what you got! Gift Title is required, photo/video is optional.'}
+            </p>
             <form onSubmit={handleSubmit}>
                 <div style={{ marginBottom: '1rem' }}>
                     <label>Gift Title:</label><br />
