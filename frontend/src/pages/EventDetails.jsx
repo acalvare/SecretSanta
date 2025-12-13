@@ -121,6 +121,15 @@ function EventDetails() {
                                     <strong>{m.user.name}</strong>
                                     <br />
                                     <small>{m.status}</small>
+                                    {event.status !== 'DRAFT' && event.status !== 'REGISTRATION' && (
+                                        <div style={{ marginTop: '0.25rem', fontSize: '0.85em' }}>
+                                            {m.gift_image_url || m.gift_video_url ? (
+                                                <span style={{ color: 'var(--success-color)' }}>🎁 Gift Uploaded</span>
+                                            ) : (
+                                                <span style={{ color: '#fbbf24' }}>⏳ Waiting</span>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         ))}
