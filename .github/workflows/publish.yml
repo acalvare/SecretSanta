@@ -15,12 +15,10 @@ jobs:
   test-backend:
     name: Test Backend (Go)
     runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-    
-    # Secrets for tests
     env:
       SESSION_SECRET: "ci-test-secret-key-must-be-long-enough"
+    steps:
+    - uses: actions/checkout@v4
 
     - name: Set up Go
       uses: actions/setup-go@v4
